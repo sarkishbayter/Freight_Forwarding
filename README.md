@@ -19,6 +19,8 @@ A static website of freight forwarding calculators, converters and quick referen
 | `core.js` | Helpers, navigation and routing |
 | `tracking.js`, `cargo.js`, `time.js`, `convert.js`, `reference.js` | The tools |
 | `app.js` | Currency converter |
+| `holidays.js` | Calendar and Holidays |
+| `data/holidays.json` | Public holidays of all countries, rebuilt daily by `.github/workflows/update-holidays.yml` |
 | `auth.js`, `config.js` | Login, password requests, admin page (see `LOGIN-SETUP.md`) |
 | `supabase/setup.sql` | Database tables and rules for the login |
 | `data/rates.json` | Exchange rates, rewritten daily by the workflow |
