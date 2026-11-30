@@ -550,3 +550,20 @@ td strong { font-weight: 600; }
   .cal-cell .dot { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
 }
 @media print { .cal-pick select, .cal-chip button { display: none; } .cal-cell { min-height: 70px; } }
+
+/* ---------- home: upcoming holidays ---------- */
+.home-holidays { width: 100%; margin: 0 0 28px; padding: 18px 20px 20px; background: var(--white); border: 1px solid var(--tide); border-radius: 16px; }
+.home-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.home-h { margin: 0; font: 800 1.7rem/1.1 var(--head); color: var(--ink); }
+.home-links { display: flex; gap: 16px; }
+.home-links a { font-weight: 600; color: var(--blue-deep); }
+.home-holidays .meta { margin: 4px 0 0; }
+.home-hol { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.hh { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #f4f0ff; border: 1px solid #ddd3fb; }
+.hh.now { background: #ede5ff; border-color: #7a5af0; }
+.hh-date { flex: none; width: 50px; text-align: center; background: #7a5af0; color: #fff; border-radius: 10px; padding: 4px 0; display: flex; flex-direction: column; line-height: 1.1; }
+.hh-date strong { font: 800 1.4rem var(--head); }
+.hh-date span { font-size: 0.75rem; text-transform: none; }
+.hh-txt { display: flex; flex-direction: column; min-width: 0; }
+.hh-txt span { font-size: 0.85rem; color: var(--muted); }
+@media print { .home-holidays { display: none; } }

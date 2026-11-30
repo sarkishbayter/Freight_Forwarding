@@ -232,4 +232,47 @@
       });
     }
   });
+  /* ---------- home page: upcoming holidays under the live clocks ---------- */
+  var homeBox = document.getElementById("home-holidays");
+  if (homeBox) loadData().then(function (data) {
+    if (!data) return;
+    var picked = FF.store.get("cal.countries", ["LB"]).filter(function (c) { return data.countries[c]; });
+    var head = h("h2", { class: "home-h", text: "Upcoming holidays" });
+    var chips = h("div", { class: "cal-chips" });
+    var add = FF.select([{ v: "", t: "Add a country..." }].concat(countryOptions(data)), "", { "aria-label": "Add a country" });
+    var out = h("div");
+    var todayN = 0;
+    var T0 = todayIso();
+    Object.keys(data.countries).forEach(function (c) { if (data.countries[c].some(function (e) { return e[0] === T0; })) todayN++; });
+
+    function paint() {
+      FF.clear(chips); FF.clear(out);
+      picked.forEach(function (c) {
+        chips.appendChild(h("span", { class: "cal-chip" }, cname(c),
+          h("button", { type: "button", "aria-label": "Remove " + cname(c), text: "×", onclick: function () { picked.splice(picked.indexOf(c), 1); FF.store.set("cal.countries", picked); paint(); } })));
+      });
+      var from = todayIso(), to = addDays(from, 60), rows = [];
+      picked.forEach(function (c) {
+        data.countries[c].forEach(function (e) { if (e[0] >= from && e[0] <= to) rows.push([e[0], c, e[1]]); });
+      });
+      rows.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+      if (!picked.length) out.appendChild(h("p", { class: "meta", text: "Add a country to see its next holidays." }));
+      else if (!rows.length) out.appendChild(h("p", { class: "meta", text: "No holiday in the next 60 days." }));
+      else out.appendChild(h("div", { class: "home-hol" }, rows.slice(0, 8).map(function (r) {
+        var d = new Date(utc(r[0]));
+        return h("div", { class: "hh" + (r[0] === from ? " now" : "") },
+          h("div", { class: "hh-date" }, h("strong", { text: String(d.getUTCDate()) }), h("span", { text: d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }) })),
+          h("div", { class: "hh-txt" }, h("strong", { text: r[2] }), h("span", { text: cname(r[1]) + ", " + inDays(r[0]).toLowerCase() })));
+      })));
+    }
+    add.addEventListener("change", function () { if (add.value && picked.indexOf(add.value) < 0) { picked.push(add.value); FF.store.set("cal.countries", picked); } add.value = ""; paint(); });
+    homeBox.className = "home-holidays";
+    homeBox.appendChild(h("div", { class: "home-top" }, head,
+      h("div", { class: "home-links" },
+        h("a", { href: "#/calendar", text: "Calendar" }), h("a", { href: "#/holidays", text: "All countries" }))));
+    homeBox.appendChild(h("p", { class: "meta", text: todayN + (todayN === 1 ? " country has" : " countries have") + " a public holiday today." }));
+    homeBox.appendChild(h("div", { class: "cal-pick" }, chips, add));
+    homeBox.appendChild(out);
+    paint();
+  });
 })();
