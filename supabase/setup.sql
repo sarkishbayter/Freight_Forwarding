@@ -91,3 +91,30 @@ revoke execute on function public.is_admin(), public.request_reset(text), public
   public.complete_reset(uuid, text), public.admin_list_requests(), public.admin_decide(uuid, boolean) from public;
 grant execute on function public.request_reset(text), public.request_status(uuid), public.complete_reset(uuid, text) to anon, authenticated;
 grant execute on function public.is_admin(), public.admin_list_requests(), public.admin_decide(uuid, boolean) to authenticated;
+
+-- Admin only: list the users and set a temporary password for one of them.
+-- Passwords are stored as one-way bcrypt hashes. They can never be read back, by anyone.
+create or replace function public.admin_list_users()
+returns table (full_name text, username text, role text, last_sign_in timestamptz)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not is_admin() then raise exception 'not allowed'; end if;
+  return query select p.full_name, p.username, p.role, u.last_sign_in_at
+                 from profiles p join auth.users u on u.id = p.id
+                order by p.full_name;
+end $$;
+
+create or replace function public.admin_set_password(p_username text, p_password text) returns text
+language plpgsql security definer set search_path = public, auth, extensions as $$
+declare uid uuid;
+begin
+  if not is_admin() then raise exception 'not allowed'; end if;
+  if p_password is null or length(p_password) < 8 then return 'weak'; end if;
+  select id into uid from profiles where username = p_username;
+  if uid is null then return 'unknown'; end if;
+  update auth.users set encrypted_password = crypt(p_password, gen_salt('bf')), updated_at = now() where id = uid;
+  return 'ok';
+end $$;
+
+revoke execute on function public.admin_list_users(), public.admin_set_password(text, text) from public;
+grant execute on function public.admin_list_users(), public.admin_set_password(text, text) to authenticated;

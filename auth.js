@@ -314,8 +314,48 @@
         })));
       }).catch(function () { msg(note, "Could not load the requests.", "bad"); });
     }
-    FF._adminRefresh = load;
-    load();
+    /* users: names and roles only. Passwords are encrypted one-way and can never be shown. */
+    var usersBox = h("div");
+    var unote = h("div", { class: "auth-msg", hidden: true });
+    sec.appendChild(h("div", { class: "panel" }, h("h3", { text: "Users" }), unote, usersBox));
+    function loadUsers() {
+      return sb.rpc("admin_list_users").then(function (r) {
+        if (r.error) throw new Error("x");
+        msg(unote, "");
+        FF.clear(usersBox);
+        usersBox.appendChild(FF.table(["Name", "Username", "Role", "Last sign-in", ""], (r.data || []).map(function (u) {
+          return [h("strong", { text: u.full_name }), u.username, u.role === "admin" ? "Administrator" : "User",
+            u.last_sign_in ? when(u.last_sign_in) : "Never",
+            h("button", { type: "button", class: "btn ghost small", text: "Set password", onclick: function () { setPassword(u); } })];
+        })));
+        usersBox.appendChild(h("p", { class: "meta", text: "Passwords are stored encrypted and cannot be displayed. Set a temporary password, then ask the user to change it." }));
+      }).catch(function () { msg(unote, "Could not load the users. Run the latest supabase/setup.sql in Supabase first.", "bad"); });
+    }
+    function setPassword(u) {
+      var dlg = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Set password" });
+      var p1 = passField("New password for " + u.full_name, "sp1", "new-password");
+      var note = h("div", { class: "auth-msg", hidden: true, role: "alert" });
+      var save = h("button", { type: "submit", class: "btn", text: "Save" });
+      var form = h("form", { class: "login-form", novalidate: true }, p1.el, note,
+        h("div", { class: "btn-row" }, save, h("button", { type: "button", class: "btn ghost", text: "Cancel", onclick: function () { dlg.remove(); } })));
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (p1.input.value.length < 8) { msg(note, "Use at least 8 characters.", "bad"); return; }
+        save.disabled = true;
+        sb.rpc("admin_set_password", { p_username: u.username, p_password: p1.input.value }).then(function (r) {
+          if (r.error || r.data !== "ok") throw new Error("x");
+          msg(note, "Password saved for " + u.full_name + ".", "good");
+          setTimeout(function () { dlg.remove(); }, 1200);
+        }).catch(function () { save.disabled = false; msg(note, "Could not save the password.", "bad"); });
+      });
+      dlg.appendChild(h("div", { class: "modal-box" }, h("h2", { text: "Set password" }), form));
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.remove(); });
+      document.body.appendChild(dlg);
+      p1.input.focus();
+    }
+
+    FF._adminRefresh = function () { load(); loadUsers(); };
+    load(); loadUsers();
     var t = setInterval(function () { if (!sec.hidden) load(); }, 15000);
     sec._t = t;
   }
