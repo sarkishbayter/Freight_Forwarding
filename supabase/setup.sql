@@ -118,3 +118,34 @@ end $$;
 
 revoke execute on function public.admin_list_users(), public.admin_set_password(text, text) from public;
 grant execute on function public.admin_list_users(), public.admin_set_password(text, text) to authenticated;
+
+-- Who is online: each signed-in browser reports "I am here" about once a minute.
+create table if not exists public.presence (
+  user_id   uuid primary key references public.profiles(id) on delete cascade,
+  last_seen timestamptz not null default now()
+);
+alter table public.presence enable row level security; -- no policies: only the functions below can use it
+
+create or replace function public.heartbeat() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return; end if;
+  insert into presence (user_id, last_seen) values (auth.uid(), now())
+  on conflict (user_id) do update set last_seen = now();
+end $$;
+
+-- Admin only: every user with the last sign-in and the last time the site was open.
+create or replace function public.admin_activity()
+returns table (full_name text, username text, role text, last_sign_in timestamptz, last_seen timestamptz)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not is_admin() then raise exception 'not allowed'; end if;
+  return query select p.full_name, p.username, p.role, u.last_sign_in_at, pr.last_seen
+                 from profiles p
+                 join auth.users u on u.id = p.id
+                 left join presence pr on pr.user_id = p.id
+                order by pr.last_seen desc nulls last, p.full_name;
+end $$;
+
+revoke execute on function public.heartbeat(), public.admin_activity() from public;
+grant execute on function public.heartbeat(), public.admin_activity() to authenticated;

@@ -236,10 +236,58 @@
     if (me.role === "admin") {
       if (FF.groups.indexOf("Admin") < 0) FF.groups.push("Admin");
       FF.register({ id: "admin", group: "Admin", title: "Password requests", desc: "Approve or reject password requests.", render: renderAdmin, onShow: function () { if (FF._adminRefresh) FF._adminRefresh(); } });
+      FF.register({ id: "activity", group: "Admin", title: "User activity", desc: "Who is online and when they last signed in.", render: renderActivity, onShow: function () { if (FF._activityRefresh) FF._activityRefresh(); } });
     }
     FF.start();
     accountBar();
+    startHeartbeat();
     if (me.role === "admin") badge();
+  }
+
+  /* tells the database "this user has the site open", about once a minute */
+  function startHeartbeat() {
+    function beat() { if (!document.hidden) sb.rpc("heartbeat").then(function () {}, function () {}); }
+    beat();
+    setInterval(beat, 60000);
+    document.addEventListener("visibilitychange", beat);
+  }
+
+  /* ---------- admin: who is online ---------- */
+  function renderActivity(sec) {
+    var out = h("div");
+    var note = h("div", { class: "auth-msg", hidden: true });
+    sec.appendChild(h("div", { class: "panel", style: "margin-top:0" }, note, out));
+    var ONLINE_MS = 150000; // seen in the last 2.5 minutes
+
+    function full(iso) { return new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+    function ago(iso) {
+      var s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+      if (s < 60) return "just now";
+      if (s < 3600) return Math.round(s / 60) + " min ago";
+      if (s < 86400) return Math.round(s / 3600) + " h ago";
+      return Math.round(s / 86400) + " days ago";
+    }
+    function load() {
+      return sb.rpc("admin_activity").then(function (r) {
+        if (r.error) throw new Error("x");
+        msg(note, "");
+        FF.clear(out);
+        var rows = r.data || [], on = 0;
+        var body = rows.map(function (u) {
+          var online = u.last_seen && Date.now() - new Date(u.last_seen).getTime() < ONLINE_MS;
+          if (online) on++;
+          return [h("strong", { text: u.full_name }),
+            h("span", { class: "pill " + (online ? "done" : "") , text: online ? "Online" : "Offline" }),
+            u.last_sign_in ? full(u.last_sign_in) : "Never",
+            u.last_seen ? full(u.last_seen) + " (" + ago(u.last_seen) + ")" : "Not seen yet"];
+        });
+        out.appendChild(h("div", { class: "stats" }, FF.stat("Online now", String(on)), FF.stat("Users", String(rows.length))));
+        out.appendChild(FF.table(["User", "Status", "Last sign-in", "Last seen on the site"], body));
+      }).catch(function () { msg(note, "Could not load the activity. Run the latest supabase/setup.sql in Supabase first.", "bad"); });
+    }
+    FF._activityRefresh = load;
+    load();
+    setInterval(function () { if (!sec.hidden && !document.hidden) load(); }, 20000);
   }
 
   function accountBar() {
