@@ -183,7 +183,9 @@
               if (timer) clearTimeout(timer);
               if (!j || j.result !== "success" || !j.rates || !j.rates.USD || j.base_code !== "EUR") return out;
               var live = {}, lbpPerUsd = d.rates.LBP && d.rates.USD ? d.rates.LBP / d.rates.USD : null;
-              Object.keys(rates).forEach(function (k) { live[k] = j.rates[k] > 0 ? j.rates[k] : rates[k]; });
+              /* every currency the live service knows (about 160), plus any ECB-only code */
+              Object.keys(rates).forEach(function (k) { live[k] = rates[k]; });
+              Object.keys(j.rates).forEach(function (k) { if (j.rates[k] > 0 && /^[A-Z]{3}$/.test(k)) live[k] = j.rates[k]; });
               live.EUR = 1;
               if (lbpPerUsd) live.LBP = lbpPerUsd * live.USD;
               var when = j.time_last_update_unix ? new Date(j.time_last_update_unix * 1000).toISOString().slice(0, 10) : "today";

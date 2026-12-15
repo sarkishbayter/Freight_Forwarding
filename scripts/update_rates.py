@@ -49,6 +49,29 @@ def parse_ecb(xml_bytes):
     return date, rates
 
 
+EXTRA_URL = "https://open.er-api.com/v6/latest/EUR"
+
+
+def fetch_extra(rates):
+    """Add the currencies the ECB does not publish (about 130 more) from a free
+    market-rate service. Best effort: if it fails, the ECB list is kept as is."""
+    try:
+        req = urllib.request.Request(EXTRA_URL, headers={"User-Agent": "calculators-site/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        if data.get("result") != "success" or data.get("base_code") != "EUR":
+            return 0
+        added = 0
+        for code, value in data["rates"].items():
+            if code not in rates and len(code) == 3 and code.isalpha() and float(value) > 0:
+                rates[code] = float(value)
+                added += 1
+        return added
+    except Exception as exc:
+        print("Extra currencies skipped: {}".format(exc), file=sys.stderr)
+        return 0
+
+
 def apply_manual(rates):
     """Add currencies the ECB does not publish, derived via USD."""
     notes = {}
@@ -76,6 +99,7 @@ def main():
         print("Update failed, keeping existing rates.json: {}".format(exc), file=sys.stderr)
         return 1
 
+    extra = fetch_extra(rates)
     notes = apply_manual(rates)
     payload = {
         "base": "EUR",
