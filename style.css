@@ -83,7 +83,7 @@ a { color: var(--blue-deep); }
 }
 #nav a:hover { background: var(--sky); }
 #nav a[aria-current="page"] {
-  background: var(--sky); border-left-color: var(--amber); color: var(--blue-deep); font-weight: 600;
+  background: var(--sky); border-left-color: var(--blue); color: var(--blue-deep); font-weight: 600;
 }
 
 .view { padding: 28px clamp(18px, 3vw, 44px) 40px; width: 100%; min-width: 0; outline: none; }
@@ -139,7 +139,13 @@ a { color: var(--blue-deep); }
 .dir-title { display: block; font: 600 1.2rem/1.2 var(--head); color: var(--blue-deep); }
 .dir-desc { display: block; font-size: 0.92rem; color: var(--muted); }
 
-/* ---------- one colour family everywhere (steel navy + amber accent) ---------- */
+/* ---------- three colours only: navy, copper, slate teal (categories share them) ---------- */
+[data-group="Tracking"], [data-group="Converters"]
+  { --blue: #2c4c74; --blue-deep: #1a3354; --sky: #edf1f6; --tide: #cdd7e4; --line: #dbe2ec; }
+[data-group="Cargo"], [data-group="Reference"]
+  { --blue: #b5731c; --blue-deep: #8a5410; --sky: #faf1e4; --tide: #ecd3ac; --line: #f0e1c8; }
+[data-group="Time and dates"], [data-group="Admin"]
+  { --blue: #3f7a86; --blue-deep: #285561; --sky: #e9f2f4; --tide: #c3dadf; --line: #d6e6e9; }
 [data-group] input:focus, [data-group] select:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 25%, transparent); }
 .nav-group[data-group] #nav a, .nav-group[data-group] a { }
 
@@ -546,7 +552,7 @@ td strong { font-weight: 600; }
 .home-holidays .meta { margin: 4px 0 0; }
 .home-hol { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .hh { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--sky); border: 1px solid var(--tide); }
-.hh.now { background: var(--white); border-color: var(--amber); }
+.hh.now { background: var(--white); border-color: var(--blue); }
 .hh-date { flex: none; width: 50px; text-align: center; background: var(--blue); color: #fff; border-radius: 10px; padding: 4px 0; display: flex; flex-direction: column; line-height: 1.1; }
 .hh-date strong { font: 800 1.4rem var(--head); }
 .hh-date span { font-size: 0.75rem; text-transform: none; }
