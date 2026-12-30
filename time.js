@@ -337,7 +337,7 @@
     road: { t: "Road freight", legs: [["Loading and departure", 1], ["Driving", 4], ["Border and customs", 1], ["Delivery", 1]] },
     custom: { t: "Custom, start empty", legs: [["Leg 1", 1]] }
   };
-  var SEG_COLORS = ["#14559f", "#1b6fd1", "#0a2a52", "#2f7fdc", "#0f4a8a", "#3b78b8", "#1d5fae"];
+  var SEG_COLORS = ["#1a3354", "#2c4c74", "#14233a", "#3d5f8c", "#27425f", "#4f6f9a", "#33557f"];
 
   FF.register({
     id: "transit-time", group: "Time and dates", title: "Transit time",

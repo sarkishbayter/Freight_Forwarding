@@ -307,10 +307,10 @@
       r.setAttribute("fill", fill); r.setAttribute("stroke", stroke); r.setAttribute("stroke-width", sw); r.setAttribute("rx", PL * 0.004);
       svg.appendChild(r);
     }
-    rect(0, 0, PL, PW, "#dcebf9", "#8db5e2", PL * 0.006);
+    rect(0, 0, PL, PW, "#e4e9f0", "#8fa3bd", PL * 0.006);
     var ox = (PL - cols * cw) / 2, oy = (PW - rows * cd) / 2, gap = PL * 0.003;
     for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++) {
-      rect(ox + i * cw + gap, oy + j * cd + gap, cw - gap * 2, cd - gap * 2, "#ffffff", "#1b6fd1", PL * 0.004);
+      rect(ox + i * cw + gap, oy + j * cd + gap, cw - gap * 2, cd - gap * 2, "#ffffff", "#2c4c74", PL * 0.004);
     }
     return svg;
   }
