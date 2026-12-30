@@ -50,8 +50,7 @@
     document.documentElement.classList.add("locked");
     if (!root) {
       root = h("div", { id: "login", class: "login" });
-      var scene = document.querySelector(".hero .scene");
-      if (scene) { var sc = scene.cloneNode(true); sc.setAttribute("class", "scene login-scene"); root.appendChild(sc); }
+      root.appendChild(h("img", { class: "login-img", src: "hero.jpg", alt: "" }));
       document.body.appendChild(root);
     }
     var card = root.querySelector(".login-card");
